@@ -1,0 +1,218 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# confession — Examination of Conscience CLI
+# Structured by the Ten Commandments and the Seven Capital Sins
+# Based on the Baltimore Catechism and classical moral theology
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DATA_DIR="$SCRIPT_DIR/data"
+
+COMMANDMENTS_FILE="$DATA_DIR/commandments.dat"
+CAPITAL_SINS_FILE="$DATA_DIR/capital_sins.dat"
+
+COMMANDMENT_NAMES=(
+    ""
+    "I am the Lord thy God; thou shalt not have strange gods before Me."
+    "Thou shalt not take the name of the Lord thy God in vain."
+    "Remember thou keep holy the Lord's Day."
+    "Honor thy father and thy mother."
+    "Thou shalt not kill."
+    "Thou shalt not commit adultery."
+    "Thou shalt not steal."
+    "Thou shalt not bear false witness against thy neighbor."
+    "Thou shalt not covet thy neighbor's wife."
+    "Thou shalt not covet thy neighbor's goods."
+)
+
+usage() {
+    cat <<'EOF'
+confession — Examination of Conscience
+
+Usage:
+    confession                    Interactive examination by commandment
+    confession --commandments     List examination by commandment (all 10)
+    confession --capital-sins     List examination by capital sin (all 7)
+    confession --brief            Short-form examination (key questions only)
+    confession --print            Full examination formatted for printing
+
+Based on the Baltimore Catechism and classical moral theology.
+For use before the Sacrament of Confession.
+EOF
+    exit 0
+}
+
+# Parse data file, filtering comments and blank lines
+# Args: filename [commandment_num|sin_name] [brief_only]
+read_questions() {
+    local file="$1"
+    local filter="${2:-}"
+    local brief="${3:-}"
+
+    while IFS='|' read -r key question is_brief; do
+        [[ -z "$key" || "$key" =~ ^[[:space:]]*# ]] && continue
+        # Strip leading/trailing whitespace
+        key="${key#"${key%%[![:space:]]*}"}" ; key="${key%"${key##*[![:space:]]}"}"
+        question="${question#"${question%%[![:space:]]*}"}" ; question="${question%"${question##*[![:space:]]}"}"
+        is_brief="${is_brief#"${is_brief%%[![:space:]]*}"}" ; is_brief="${is_brief%"${is_brief##*[![:space:]]}"}"
+
+        if [[ -n "$filter" && "$key" != "$filter" ]]; then
+            continue
+        fi
+        if [[ "$brief" == "brief" && "$is_brief" != "Y" ]]; then
+            continue
+        fi
+        echo "$key|$question"
+    done < "$file"
+}
+
+# --- Output modes ---
+
+list_commandments() {
+    local brief="${1:-}"
+    local current=""
+
+    while IFS='|' read -r num question; do
+        if [[ "$num" != "$current" ]]; then
+            [[ -n "$current" ]] && echo
+            current="$num"
+            printf '%s. %s\n\n' "$num" "${COMMANDMENT_NAMES[$num]}"
+        fi
+        printf '  • %s\n' "$question"
+    done < <(read_questions "$COMMANDMENTS_FILE" "" "$brief")
+}
+
+list_capital_sins() {
+    local brief="${1:-}"
+    local current=""
+    local count=0
+
+    while IFS='|' read -r name question; do
+        if [[ "$name" != "$current" ]]; then
+            [[ -n "$current" ]] && echo
+            current="$name"
+            count=$((count + 1))
+            printf '%d. %s\n\n' "$count" "$name"
+        fi
+        printf '  • %s\n' "$question"
+    done < <(read_questions "$CAPITAL_SINS_FILE" "" "$brief")
+}
+
+print_examination() {
+    cat <<'HEADER'
+============================================================
+           EXAMINATION OF CONSCIENCE
+    For use before the Sacrament of Confession
+============================================================
+
+  "If we say that we have no sin, we deceive ourselves,
+   and the truth is not in us." — 1 John 1:8
+
+------------------------------------------------------------
+HEADER
+
+    echo
+    echo "BY THE TEN COMMANDMENTS"
+    echo "========================"
+    echo
+    list_commandments
+
+    echo
+    echo
+    echo "BY THE SEVEN CAPITAL SINS"
+    echo "=========================="
+    echo
+    list_capital_sins
+
+    cat <<'FOOTER'
+
+
+------------------------------------------------------------
+Act of Contrition
+
+O my God, I am heartily sorry for having offended Thee,
+and I detest all my sins because of Thy just punishments,
+but most of all because they offend Thee, my God, Who art
+all-good and deserving of all my love. I firmly resolve,
+with the help of Thy grace, to sin no more and to avoid
+the near occasions of sin. Amen.
+------------------------------------------------------------
+FOOTER
+}
+
+interactive_mode() {
+    cat <<'INTRO'
+Examination of Conscience
+Based on the Ten Commandments
+
+Place yourself in the presence of God.
+Ask the Holy Ghost to help you know your sins.
+Answer each question honestly.
+
+Press ENTER to continue, or 'q' to quit.
+INTRO
+
+    for cmd_num in $(seq 1 10); do
+        echo
+        echo "============================================"
+        printf '%s. %s\n' "$cmd_num" "${COMMANDMENT_NAMES[$cmd_num]}"
+        echo "============================================"
+        echo
+
+        while IFS='|' read -r _ question; do
+            printf '  %s\n' "$question"
+            read -r -s -n 1 input < /dev/tty || true
+            if [[ "$input" == "q" || "$input" == "Q" ]]; then
+                echo
+                echo "Examination ended."
+                echo "Make a good Act of Contrition."
+                return
+            fi
+        done < <(read_questions "$COMMANDMENTS_FILE" "$cmd_num")
+    done
+
+    echo
+    echo "============================================"
+    echo "Examination complete."
+    echo
+    echo "Make a good Act of Contrition."
+    echo "Go to Confession as soon as you are able."
+    echo "============================================"
+}
+
+# --- Main ---
+
+case "${1:-}" in
+    --help|-h)
+        usage
+        ;;
+    --commandments)
+        list_commandments
+        ;;
+    --capital-sins)
+        list_capital_sins
+        ;;
+    --brief)
+        echo "BRIEF EXAMINATION OF CONSCIENCE"
+        echo
+        echo "By Commandment:"
+        echo
+        list_commandments brief
+        echo
+        echo
+        echo "By Capital Sin:"
+        echo
+        list_capital_sins brief
+        ;;
+    --print)
+        print_examination
+        ;;
+    "")
+        interactive_mode
+        ;;
+    *)
+        echo "confession: unknown option '$1'" >&2
+        echo "Try 'confession --help'" >&2
+        exit 1
+        ;;
+esac

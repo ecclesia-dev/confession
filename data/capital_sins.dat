@@ -1,0 +1,47 @@
+# Examination of Conscience by the Seven Capital Sins
+# Based on the Baltimore Catechism and classical moral theology
+# Format: SIN_NAME|QUESTION|BRIEF (Y if included in --brief)
+
+# 1. Pride
+Pride|Have I been vain, self-centered, or excessively attached to my own judgment?|Y
+Pride|Have I refused correction or been unwilling to admit my faults?|
+Pride|Have I looked down on others or considered myself superior?|
+Pride|Have I sought praise and honor for myself rather than giving glory to God?|
+Pride|Have I been disobedient to lawful authority out of self-will?|
+
+# 2. Avarice (Covetousness)
+Avarice|Have I been greedy or placed excessive value on money and possessions?|Y
+Avarice|Have I refused to give alms when I was able?|
+Avarice|Have I been unjust in business dealings for the sake of gain?|
+Avarice|Have I neglected my duties to God or family for the sake of wealth?|
+
+# 3. Lust
+Lust|Have I indulged in impure thoughts, words, or actions?|Y
+Lust|Have I viewed impure images or read impure material?|
+Lust|Have I failed to avoid the near occasions of sins against purity?|
+Lust|Have I committed any act contrary to conjugal chastity or the natural law?|
+
+# 4. Anger (Wrath)
+Anger|Have I given way to fits of anger, impatience, or ill-temper?|Y
+Anger|Have I harbored resentment or a desire for revenge?|
+Anger|Have I spoken harshly, cruelly, or abusively to others?|
+Anger|Have I been violent or caused harm to another in anger?|
+Anger|Have I refused to forgive those who have wronged me?|
+
+# 5. Gluttony
+Gluttony|Have I eaten or drunk to excess?|Y
+Gluttony|Have I broken the laws of fasting or abstinence without just cause?|
+Gluttony|Have I made a god of my belly, living for bodily pleasures?|
+
+# 6. Envy
+Envy|Have I been saddened by the good fortune or success of another?|Y
+Envy|Have I rejoiced at the misfortune or failure of another?|
+Envy|Have I begrudged others their talents, gifts, or blessings?|
+Envy|Have I spoken ill of others out of jealousy?|
+
+# 7. Sloth (Acedia)
+Sloth|Have I been lazy in my duties to God, neglecting prayer and the sacraments?|Y
+Sloth|Have I wasted time that should have been given to my duties of state?|
+Sloth|Have I been negligent in my work or the care of my family?|
+Sloth|Have I been indifferent to spiritual growth or the salvation of my soul?|
+Sloth|Have I failed to perform the spiritual and corporal works of mercy?|
